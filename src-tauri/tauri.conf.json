@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "dnd-character-sheet",
+        "title": "D&D Character Sheet",
         "width": 1280,
         "height": 800,
         "minWidth": 900,
