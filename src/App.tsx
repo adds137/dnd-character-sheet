@@ -1,11 +1,16 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Swords, ScrollText, LogOut, ArrowRight, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import CharacterCreation from "@/pages/CharacterCreation";
+import { useState } from "react";
+import { CharacterBase } from "./types";
 
 function App() {
-  const handleCreateCharacter = () => {
-    console.log("Create character selected");
-  };
+  const [currentScreen, setCurrentScreen] = useState<
+    "menu" | "creation" | "character"
+  >("menu");
+  const [createdCharacter, setCreatedCharacter] =
+    useState<CharacterBase | null>(null);
 
   const handleLoadCharacter = () => {
     console.log("Load character selected");
@@ -18,6 +23,44 @@ function App() {
       console.error("[ERROR] Failed to close application", error);
     }
   };
+
+  if (currentScreen === "creation") {
+    return (
+      <CharacterCreation
+        onCancel={() => setCurrentScreen("menu")}
+        onCreated={(character) => {
+          setCreatedCharacter(character);
+          setCurrentScreen("character");
+        }}
+      />
+    );
+  }
+
+  // TODO: temp code for character screen
+  if (currentScreen === "character") {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#100f0c] text-[#ead9b8]">
+        <h1 className="font-serif text-4xl">
+          {createdCharacter?.name || "New Adventurer"}
+        </h1>
+        <p className="mt=3 text-stone-400">Your character has been created!</p>
+        <div className="mt-6 space-y-2 text-center text-sm text-stone-400">
+          <p>Level Up Style: {createdCharacter?.extraOptions.levelUpStyle}</p>
+          <p>
+            No Coin Weight:
+            {createdCharacter?.extraOptions.noCoinWeight ? "Yes" : "No"}
+          </p>
+        </div>
+
+        <button
+          className="mt-8 bg-amber-700 hover:bg-amber-600"
+          onClick={() => setCurrentScreen("menu")}
+        >
+          Return to Main Menu
+        </button>
+      </div>
+    );
+  }
 
   return (
     <main className="relative flex min-h-svh w-full items-center justify-center overflow-hidden bg-[#100e0b] text-[#e8dcc5]">
@@ -68,7 +111,7 @@ function App() {
           <Button
             variant="outline"
             size="lg"
-            onClick={handleCreateCharacter}
+            onClick={() => setCurrentScreen("creation")}
             className="group h-14 w-full max-w-sm justify-start gap-4 rounded-sm border-amber-600/60 bg-amber-950/30 px-5 text-base font-normal tracking-wide text-[#e8dcc5] shadow-lg transition-all duration-200 hover:translate-x-1 hover:border-amber-400 hover:bg-amber-900/50 hover:text-amber-100"
           >
             <Swords className="h-5 w-5 text-amber-500" />
